@@ -2,7 +2,7 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Just Colorcode - カラーコード当てゲーム</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,6 +13,7 @@
         font-family: 'Inter', 'Noto Sans JP', sans-serif;
         background-color: #F8FAFC;
         color: #0F172A;
+        touch-action: manipulation;
       }
       .font-mono-code {
         font-family: 'JetBrains Mono', monospace;
@@ -26,12 +27,17 @@
       .keypad-grid {
         display: grid;
         grid-template-columns: repeat(8, minmax(0, 1fr));
-        gap: 0.375rem;
+        gap: 0.4rem;
       }
       @media (min-width: 640px) {
         .keypad-grid {
           grid-template-columns: repeat(16, minmax(0, 1fr));
         }
+      }
+      .keypad-btn {
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
       @keyframes popIn {
         0% { opacity: 0; transform: scale(0.94) translateY(6px); }
@@ -47,6 +53,13 @@
       }
       .animate-shake {
         animation: shake 0.3s ease-in-out;
+      }
+      @keyframes blinkCursor {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.25; }
+      }
+      .cursor-blink {
+        animation: blinkCursor 1s infinite;
       }
     </style>
   </head>
@@ -88,16 +101,16 @@
     </header>
     
     <!-- メインコンテンツ -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col gap-6">
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-8 flex flex-col gap-5 sm:gap-6">
     
     <!-- ステータスバー -->
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-sm">
-      <div class="flex items-center gap-3">
-        <span id="turnBadge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span id="turnBadge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white shrink-0">
           第1回 / 全3回
         </span>
         <span id="statusMessage" class="text-xs sm:text-sm text-slate-600 font-medium">
-          お手本の色を見て、16進数カラーコードを推測してください
+          お手本の色を見て、下のキーパッドでコードを入力してください
         </span>
       </div>
       <div id="statusRightInfo" class="flex items-center gap-2 text-xs text-slate-500">
@@ -110,7 +123,7 @@
     <section id="normalBoard" aria-label="通常モードカラー比較見本" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
       <!-- お手本カード -->
       <div class="swatch-card bg-white rounded-2xl border-2 border-slate-900/15 shadow-sm overflow-hidden flex flex-col">
-        <div id="targetSwatchNormal" class="h-36 sm:h-48 w-full transition-colors duration-500 relative flex items-end p-3" style="background-color: #3B82F6;">
+        <div id="targetSwatchNormal" class="h-32 sm:h-48 w-full transition-colors duration-500 relative flex items-end p-3" style="background-color: #3B82F6;">
           <span class="px-2 py-0.5 rounded text-[11px] font-bold tracking-wider uppercase bg-white/90 text-slate-900 shadow-sm backdrop-blur-sm">
             お手本
           </span>
@@ -128,7 +141,7 @@
       
       <!-- 1〜3回目推測スロット -->
       <div id="guessCard0" class="swatch-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div id="guessSwatch0" class="h-36 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
+        <div id="guessSwatch0" class="h-32 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
           <span class="text-xs font-semibold text-slate-400">1回目</span>
           <span class="text-[11px] text-slate-400 mt-0.5">未回答</span>
         </div>
@@ -142,7 +155,7 @@
       </div>
       
       <div id="guessCard1" class="swatch-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div id="guessSwatch1" class="h-36 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
+        <div id="guessSwatch1" class="h-32 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
           <span class="text-xs font-semibold text-slate-400">2回目</span>
           <span class="text-[11px] text-slate-400 mt-0.5">未回答</span>
         </div>
@@ -156,7 +169,7 @@
       </div>
       
       <div id="guessCard2" class="swatch-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div id="guessSwatch2" class="h-36 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
+        <div id="guessSwatch2" class="h-32 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
           <span class="text-xs font-semibold text-slate-400">3回目</span>
           <span class="text-[11px] text-slate-400 mt-0.5">未回答</span>
         </div>
@@ -175,58 +188,58 @@
       <!-- お手本と直前の推測を隣同士で比較するメインペア -->
       <div class="grid grid-cols-2 gap-3 sm:gap-4">
         <div class="swatch-card bg-white rounded-2xl border-2 border-slate-900/15 shadow-sm overflow-hidden flex flex-col">
-          <div id="targetSwatchEndless" class="h-40 sm:h-52 w-full transition-colors duration-500 relative flex items-end p-3" style="background-color: #3B82F6;">
-            <span class="px-2.5 py-0.5 rounded text-xs font-bold tracking-wider uppercase bg-white/90 text-slate-900 shadow-sm">
-              お手本（TARGET）
+          <div id="targetSwatchEndless" class="h-36 sm:h-52 w-full transition-colors duration-500 relative flex items-end p-3" style="background-color: #3B82F6;">
+            <span class="px-2 py-0.5 rounded text-[11px] sm:text-xs font-bold tracking-wider uppercase bg-white/90 text-slate-900 shadow-sm">
+              お手本
             </span>
           </div>
-          <div class="p-3.5 bg-white border-t border-slate-100 flex items-center justify-between">
+          <div class="p-3 bg-white border-t border-slate-100 flex items-center justify-between">
             <div>
-              <div class="text-[11px] text-slate-400 font-medium">目標のカラーコード</div>
-              <div id="targetCodeEndless" class="font-mono-code text-base sm:text-lg font-bold text-slate-800 tracking-wider">
+              <div class="text-[11px] text-slate-400 font-medium">TARGET</div>
+              <div id="targetCodeEndless" class="font-mono-code text-sm sm:text-lg font-bold text-slate-800 tracking-wider">
                 #??????
               </div>
             </div>
-            <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">ビタ当て目標</span>
+            <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">ビタ当て目標</span>
           </div>
         </div>
         
         <div class="swatch-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div id="latestSwatchEndless" class="h-40 sm:h-52 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
+          <div id="latestSwatchEndless" class="h-36 sm:h-52 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200">
             <span class="text-xs font-semibold text-slate-400">直前の推測</span>
-            <span class="text-[11px] text-slate-400 mt-0.5">最初のコードを入力しよう</span>
+            <span class="text-[11px] text-slate-400 mt-0.5 text-center">下のキーパッドから入力</span>
           </div>
-          <div class="p-3.5 bg-white flex items-center justify-between">
+          <div class="p-3 bg-white flex items-center justify-between">
             <div>
               <div id="latestLabelEndless" class="text-[11px] text-slate-400 font-medium">LATEST GUESS</div>
-              <div id="latestCodeEndless" class="font-mono-code text-base sm:text-lg font-bold text-slate-300 tracking-wider">
+              <div id="latestCodeEndless" class="font-mono-code text-sm sm:text-lg font-bold text-slate-300 tracking-wider">
                 ------
               </div>
             </div>
             <button id="copyLatestEndlessBtn" type="button" class="hidden text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
-              引用して微調整
+              引用
             </button>
           </div>
         </div>
       </div>
       
       <!-- これまでの全試行履歴リスト -->
-      <div id="endlessHistoryWrapper" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex-col gap-3">
+      <div id="endlessHistoryWrapper" class="hidden bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-sm flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-700">これまでの推測履歴（クリックで入力欄に引用）</span>
+          <span class="text-xs font-bold text-slate-700">これまでの推測履歴（タップで引用）</span>
           <span id="endlessHistoryCount" class="text-xs font-mono-code text-slate-400">0件</span>
         </div>
-        <div id="endlessHistoryGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 max-h-60 overflow-y-auto pr-1">
+        <div id="endlessHistoryGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 max-h-52 overflow-y-auto pr-1">
         </div>
       </div>
     </section>
     
-    <!-- 入力＆お助けヒントエリア -->
-    <section id="inputSection" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col gap-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- 入力＆お助けヒントエリア（専用キーパッド完全完結型） -->
+    <section id="inputSection" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col gap-4 sm:gap-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
           <h2 class="text-sm font-bold text-slate-800">カラーコードを入力（プレビューなし・一発勝負）</h2>
-          <p class="text-xs text-slate-500 mt-0.5">頭の中でR（赤）・G（緑）・B（青）の明るさをイメージして決定してください</p>
+          <p class="text-xs text-slate-500 mt-0.5">下の16進数キーパッドをタップして6桁のコードを組み立ててください</p>
         </div>
         
         <!-- 【通常モード用】ランダム1要素ヒント -->
@@ -238,8 +251,8 @@
           </button>
         </div>
         
-        <!-- 【エンドレスモード用】RGB選択式無限ヒント & ギブアップ -->
-        <div id="endlessHintControls" class="hidden flex-wrap items-center gap-2">
+        <!-- 【エンドレスモード用】RGB選択式無限ヒント -->
+        <div id="endlessHintControls" class="hidden flex-wrap items-center gap-1.5 sm:gap-2">
           <span class="text-[11px] font-bold text-slate-500 mr-0.5">無限ヒント:</span>
           <button type="button" data-channel="R" disabled class="endless-hint-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
             R(赤)を見る
@@ -257,61 +270,66 @@
       <div id="hintLogContainer" class="hidden flex-col gap-1.5 p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-950 max-h-36 overflow-y-auto">
       </div>
       
-      <!-- フォーム入力 -->
-      <form id="guessForm" class="flex flex-col sm:flex-row gap-3" autocomplete="off">
-        <div id="inputWrapper" class="flex-1 flex items-center bg-slate-50 border-2 border-slate-200 focus-within:border-slate-900 focus-within:bg-white rounded-xl px-4 py-3 transition cursor-text">
-          <span class="font-mono-code text-xl sm:text-2xl font-bold text-slate-400 select-none mr-1">#</span>
-          <input
-          id="hexInput"
-          type="text"
-          maxlength="7"
-          placeholder="例: 3A7BD5"
-          aria-label="カラーコード入力"
-          class="w-full bg-transparent font-mono-code text-xl sm:text-2xl font-bold tracking-widest text-slate-900 placeholder:text-slate-300 focus:outline-none uppercase"
-          />
-          <span id="charCount" class="font-mono-code text-xs text-slate-400 ml-2 shrink-0">0/6</span>
+      <!-- 専用コードスロット表示＆決定ボタン（OSキーボードが開かない非input要素） -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div id="codeDisplayBox" role="status" aria-live="polite" class="flex-1 flex items-center justify-between bg-slate-50 border-2 border-slate-300 rounded-xl px-4 py-3 select-none">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="font-mono-code text-xl sm:text-2xl font-bold text-slate-400 mr-0.5">#</span>
+            <!-- R / G / B の色分けガイド付き6桁スロット -->
+            <div id="codeSlots" class="flex items-center gap-1 sm:gap-1.5 font-mono-code text-xl sm:text-2xl font-bold">
+              <span data-slot="0" class="w-7 sm:w-8 h-9 sm:h-10 rounded-lg bg-white border border-rose-200 flex items-center justify-center text-slate-900">_</span>
+              <span data-slot="1" class="w-7 sm:w-8 h-9 sm:h-10 rounded-lg bg-white border border-rose-200 flex items-center justify-center text-slate-300">_</span>
+              <span class="w-1"></span>
+              <span data-slot="2" class="w-7 sm:w-8 h-9 sm:h-10 rounded-lg bg-white border border-emerald-200 flex items-center justify-center text-slate-300">_</span>
+              <span data-slot="3" class="w-7 sm:w-8 h-9 sm:h-10 rounded-lg bg-white border border-emerald-200 flex items-center justify-center text-slate-300">_</span>
+              <span class="w-1"></span>
+              <span data-slot="4" class="w-7 sm:w-8 h-9 sm:h-10 rounded-lg bg-white border border-blue-200 flex items-center justify-center text-slate-300">_</span>
+              <span data-slot="5" class="w-7 sm:w-8 h-9 sm:h-10 rounded-lg bg-white border border-blue-200 flex items-center justify-center text-slate-300">_</span>
+            </div>
+          </div>
+          <span id="charCount" class="font-mono-code text-xs font-semibold text-slate-400 ml-2 shrink-0">0/6</span>
         </div>
         
         <button
           id="submitGuessBtn"
-          type="submit"
+          type="button"
           class="px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition shrink-0 cursor-pointer">
           この色で決定する
         </button>
-      </form>
+      </div>
       
       <p id="inputError" class="hidden text-xs font-medium text-rose-600 -mt-2"></p>
       
-      <!-- クイック16進数キーパッド -->
+      <!-- 専用16進数タップキーパッド -->
       <div class="pt-2 border-t border-slate-100">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-medium text-slate-400">クリック / タップ入力キーパッド（暗め 0 ← → F 明るめ）</span>
-          <div class="flex gap-1.5">
-            <button type="button" id="keypadBackspace" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition cursor-pointer">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[11px] font-medium text-slate-400">タップして入力（暗め 0 ← → F 明るめ）</span>
+          <div class="flex gap-2">
+            <button type="button" id="keypadBackspace" class="keypad-btn px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 rounded-lg transition cursor-pointer">
               1文字消す
             </button>
-            <button type="button" id="keypadClear" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition cursor-pointer">
+            <button type="button" id="keypadClear" class="keypad-btn px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 rounded-lg transition cursor-pointer">
               クリア
             </button>
           </div>
         </div>
         <div id="hexKeypad" class="keypad-grid">
-          <button type="button" data-hex="0" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">0</button>
-          <button type="button" data-hex="1" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">1</button>
-          <button type="button" data-hex="2" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">2</button>
-          <button type="button" data-hex="3" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">3</button>
-          <button type="button" data-hex="4" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">4</button>
-          <button type="button" data-hex="5" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">5</button>
-          <button type="button" data-hex="6" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">6</button>
-          <button type="button" data-hex="7" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">7</button>
-          <button type="button" data-hex="8" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">8</button>
-          <button type="button" data-hex="9" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">9</button>
-          <button type="button" data-hex="A" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">A</button>
-          <button type="button" data-hex="B" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">B</button>
-          <button type="button" data-hex="C" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">C</button>
-          <button type="button" data-hex="D" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">D</button>
-          <button type="button" data-hex="E" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">E</button>
-          <button type="button" data-hex="F" class="keypad-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-sm font-bold text-slate-800 transition cursor-pointer">F</button>
+          <button type="button" data-hex="0" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">0</button>
+          <button type="button" data-hex="1" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">1</button>
+          <button type="button" data-hex="2" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">2</button>
+          <button type="button" data-hex="3" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">3</button>
+          <button type="button" data-hex="4" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">4</button>
+          <button type="button" data-hex="5" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">5</button>
+          <button type="button" data-hex="6" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">6</button>
+          <button type="button" data-hex="7" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">7</button>
+          <button type="button" data-hex="8" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">8</button>
+          <button type="button" data-hex="9" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">9</button>
+          <button type="button" data-hex="A" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">A</button>
+          <button type="button" data-hex="B" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">B</button>
+          <button type="button" data-hex="C" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">C</button>
+          <button type="button" data-hex="D" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">D</button>
+          <button type="button" data-hex="E" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">E</button>
+          <button type="button" data-hex="F" class="keypad-btn py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-mono-code text-base sm:text-sm font-bold text-slate-800 transition cursor-pointer">F</button>
         </div>
       </div>
       
@@ -465,10 +483,9 @@
           const gameState = {
             mode: 'normal', // 'normal' | 'endless'
             targetHex: '#3B82F6',
+            currentCode: '', // 現在入力中の6桁（最大6文字）
             guesses: [],
-            // 通常モード用：使用済みチャンネル配列
             normalRevealedChannels: [],
-            // エンドレスモード用：属性ごとのヒント使用回数
             endlessHintCounts: { R: 0, G: 0, B: 0 },
             isOver: false,
             gaveUp: false
@@ -485,11 +502,11 @@
           const endlessBoard = document.getElementById('endlessBoard');
           
           const inputSection = document.getElementById('inputSection');
-          const guessForm = document.getElementById('guessForm');
-          const inputWrapper = document.getElementById('inputWrapper');
-          const hexInput = document.getElementById('hexInput');
+          const codeDisplayBox = document.getElementById('codeDisplayBox');
+          const slotEls = document.querySelectorAll('#codeSlots [data-slot]');
           const charCount = document.getElementById('charCount');
           const inputError = document.getElementById('inputError');
+          const submitGuessBtn = document.getElementById('submitGuessBtn');
           
           const normalHintControls = document.getElementById('normalHintControls');
           const useNormalHintBtn = document.getElementById('useNormalHintBtn');
@@ -513,24 +530,6 @@
             };
           }
           
-          function sanitizeHexInput(raw) {
-            const halfWidth = raw.replace(/[！-～]/g, (ch) =>
-              String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
-            );
-            return halfWidth.replace(/[^0-9a-fA-F]/g, '').toUpperCase().slice(0, 6);
-          }
-          
-          function normalizeHex(raw) {
-            const clean = sanitizeHexInput(raw);
-            if (clean.length === 3) {
-              return '#' + clean.split('').map(c => c + c).join('');
-            }
-            if (clean.length === 6) {
-              return '#' + clean;
-            }
-            return null;
-          }
-          
           function calculateAccuracy(hex1, hex2) {
             const c1 = hexToRgb(hex1);
             const c2 = hexToRgb(hex2);
@@ -544,13 +543,55 @@
             return Number(acc.toFixed(1));
           }
           
-          function updateInputMeta() {
-            const clean = sanitizeHexInput(hexInput.value);
-            if (hexInput.value !== clean) {
-              hexInput.value = clean;
-            }
-            charCount.textContent = `${clean.length}/6`;
+          // 6桁スロットの表示更新
+          function renderCodeSlots() {
+            const code = gameState.currentCode;
+            slotEls.forEach((el, idx) => {
+                const ch = code[idx];
+                el.classList.remove('cursor-blink', 'ring-2', 'ring-slate-900', 'text-slate-900', 'text-slate-300');
+                if (ch) {
+                  el.textContent = ch;
+                  el.classList.add('text-slate-900');
+                } else {
+                  el.textContent = '_';
+                  el.classList.add('text-slate-300');
+                  if (idx === code.length && !gameState.isOver) {
+                    el.classList.add('ring-2', 'ring-slate-900', 'cursor-blink');
+                  }
+                }
+            });
+            charCount.textContent = `${code.length}/6`;
             inputError.classList.add('hidden');
+          }
+          
+          function appendHexChar(ch) {
+            if (gameState.isOver) return;
+            const upper = ch.toUpperCase();
+            if (!/^[0-9A-F]$/.test(upper)) return;
+            if (gameState.currentCode.length < 6) {
+              gameState.currentCode += upper;
+              renderCodeSlots();
+            }
+          }
+          
+          function backspaceHexChar() {
+            if (gameState.isOver) return;
+            if (gameState.currentCode.length > 0) {
+              gameState.currentCode = gameState.currentCode.slice(0, -1);
+              renderCodeSlots();
+            }
+          }
+          
+          function clearHexChars() {
+            if (gameState.isOver) return;
+            gameState.currentCode = '';
+            renderCodeSlots();
+          }
+          
+          function setHexCharsFromHash(hex) {
+            if (gameState.isOver) return;
+            gameState.currentCode = hex.replace('#', '').toUpperCase().slice(0, 6);
+            renderCodeSlots();
           }
           
           // モードタブの見た目更新
@@ -586,9 +627,9 @@
             }
           }
           
-          // ボード再描画
           function renderBoard() {
             updateModeUI();
+            renderCodeSlots();
             
             if (gameState.mode === 'normal') {
               renderNormalBoard();
@@ -612,14 +653,14 @@
               
               if (guessHex) {
                 swatchEl.style.backgroundColor = guessHex;
-                swatchEl.className = 'h-36 sm:h-48 w-full transition-colors duration-300 relative flex items-end p-3';
+                swatchEl.className = 'h-32 sm:h-48 w-full transition-colors duration-300 relative flex items-end p-3';
                 swatchEl.innerHTML = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-white/90 text-slate-900 shadow-sm">${i + 1}回目</span>`;
                 codeEl.textContent = guessHex;
                 codeEl.className = 'font-mono-code text-sm sm:text-base font-bold text-slate-900 tracking-wider';
                 copyBtn.classList.toggle('hidden', gameState.isOver);
               } else {
                 swatchEl.style.backgroundColor = '';
-                swatchEl.className = 'h-36 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200';
+                swatchEl.className = 'h-32 sm:h-48 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200';
                 swatchEl.innerHTML = `<span class="text-xs font-semibold text-slate-400">${i + 1}回目</span><span class="text-[11px] text-slate-400 mt-0.5">未回答</span>`;
                 codeEl.textContent = '------';
                 codeEl.className = 'font-mono-code text-sm sm:text-base font-bold text-slate-300 tracking-wider';
@@ -646,7 +687,7 @@
             
             const c = gameState.endlessHintCounts;
             const totalHints = c.R + c.G + c.B;
-            statusRightInfo.innerHTML = `<span>ヒント回数:</span><span class="font-mono-code font-bold text-slate-700">R:${c.R} / G:${c.G} / B:${c.B} (計${totalHints})</span>`;
+            statusRightInfo.innerHTML = `<span>ヒント:</span><span class="font-mono-code font-bold text-slate-700">R:${c.R} G:${c.G} B:${c.B} (計${totalHints})</span>`;
             
             const latestSwatch = document.getElementById('latestSwatchEndless');
             const latestLabel = document.getElementById('latestLabelEndless');
@@ -657,23 +698,22 @@
               const lastIdx = gameState.guesses.length - 1;
               const lastHex = gameState.guesses[lastIdx];
               latestSwatch.style.backgroundColor = lastHex;
-              latestSwatch.className = 'h-40 sm:h-52 w-full transition-colors duration-300 relative flex items-end p-3';
-              latestSwatch.innerHTML = `<span class="px-2.5 py-0.5 rounded text-xs font-bold bg-white/90 text-slate-900 shadow-sm">${lastIdx + 1}回目の推測</span>`;
+              latestSwatch.className = 'h-36 sm:h-52 w-full transition-colors duration-300 relative flex items-end p-3';
+              latestSwatch.innerHTML = `<span class="px-2 py-0.5 rounded text-[11px] sm:text-xs font-bold bg-white/90 text-slate-900 shadow-sm">${lastIdx + 1}回目</span>`;
               latestLabel.textContent = `GUESS #${lastIdx + 1}`;
               latestCode.textContent = lastHex;
-              latestCode.className = 'font-mono-code text-base sm:text-lg font-bold text-slate-900 tracking-wider';
+              latestCode.className = 'font-mono-code text-sm sm:text-lg font-bold text-slate-900 tracking-wider';
               copyLatestBtn.classList.toggle('hidden', gameState.isOver);
             } else {
               latestSwatch.style.backgroundColor = '';
-              latestSwatch.className = 'h-40 sm:h-52 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200';
-              latestSwatch.innerHTML = `<span class="text-xs font-semibold text-slate-400">直前の推測</span><span class="text-[11px] text-slate-400 mt-0.5">最初のコードを入力しよう</span>`;
+              latestSwatch.className = 'h-36 sm:h-52 w-full bg-slate-100/80 flex flex-col items-center justify-center p-3 relative border-b border-dashed border-slate-200';
+              latestSwatch.innerHTML = `<span class="text-xs font-semibold text-slate-400">直前の推測</span><span class="text-[11px] text-slate-400 mt-0.5 text-center">下のキーパッドから入力</span>`;
               latestLabel.textContent = 'LATEST GUESS';
               latestCode.textContent = '------';
-              latestCode.className = 'font-mono-code text-base sm:text-lg font-bold text-slate-300 tracking-wider';
+              latestCode.className = 'font-mono-code text-sm sm:text-lg font-bold text-slate-300 tracking-wider';
               copyLatestBtn.classList.add('hidden');
             }
             
-            // 全履歴グリッド描画
             const historyWrapper = document.getElementById('endlessHistoryWrapper');
             const historyGrid = document.getElementById('endlessHistoryGrid');
             const historyCount = document.getElementById('endlessHistoryCount');
@@ -684,24 +724,20 @@
               historyCount.textContent = `${gameState.guesses.length}回試行`;
               historyGrid.innerHTML = '';
               
-              // 新しい推測を先頭に表示して見比べやすくする
               [...gameState.guesses].reverse().forEach((hex, revIdx) => {
                   const turnNum = gameState.guesses.length - revIdx;
                   const item = document.createElement('button');
                   item.type = 'button';
                   item.className = 'group flex flex-col rounded-xl border border-slate-200 overflow-hidden bg-white hover:border-slate-900 transition text-left cursor-pointer';
                   item.innerHTML = `
-                  <div class="h-12 w-full" style="background-color: ${hex};"></div>
-                  <div class="px-2 py-1.5 bg-white">
+                  <div class="h-10 w-full" style="background-color: ${hex};"></div>
+                  <div class="px-2 py-1 bg-white">
                   <div class="text-[10px] text-slate-400 font-medium">${turnNum}回目</div>
                   <div class="font-mono-code text-xs font-bold text-slate-800 group-hover:text-indigo-600">${hex}</div>
                   </div>
                   `;
                   item.addEventListener('click', () => {
-                      if (gameState.isOver) return;
-                      hexInput.value = hex.replace('#', '');
-                      updateInputMeta();
-                      hexInput.focus();
+                      setHexCharsFromHash(hex);
                   });
                   historyGrid.appendChild(item);
               });
@@ -710,7 +746,6 @@
               historyWrapper.classList.remove('flex');
             }
             
-            // ヒントボタン有効化制御（1回以上推測していれば何度でも押せる）
             const canUseEndlessHint = !gameState.isOver && gameState.guesses.length > 0;
             document.querySelectorAll('.endless-hint-btn').forEach(btn => {
                 btn.disabled = !canUseEndlessHint;
@@ -719,8 +754,8 @@
             if (!gameState.isOver) {
               turnBadge.textContent = `エンドレス：第${gameState.guesses.length + 1}回`;
               statusMessage.textContent = gameState.guesses.length === 0
-              ? '完全一致を目指して最初のカラーコードを推測してください'
-              : '直前の推測とお手本を見比べて、16進数を追い込みましょう';
+              ? '完全一致を目指して最初のコードを入力してください'
+              : '直前の推測とお手本を見比べて微調整しましょう';
             } else {
               turnBadge.textContent = gameState.gaveUp ? 'ギブアップ' : `${gameState.guesses.length}回目でビタ当て達成！`;
               statusMessage.textContent = gameState.gaveUp
@@ -729,7 +764,6 @@
             }
           }
           
-          // 共通ヒントメッセージ生成
           function appendHintMessage(channel, turnNumber, lastGuessHex) {
             const targetRgb = hexToRgb(gameState.targetHex);
             const lastRgb = hexToRgb(lastGuessHex);
@@ -756,11 +790,9 @@
             const item = document.createElement('div');
             item.className = 'w-full flex items-center gap-2 animate-pop-in';
             item.innerHTML = `<span class="px-1.5 py-0.5 rounded font-bold shrink-0 ${info.badgeClass}">${channel}ヒント</span><span><strong>${info.label}</strong> は、${directionText}</span>`;
-            // 新しいヒントを上に追加
             hintLogContainer.insertBefore(item, hintLogContainer.firstChild);
           }
           
-          // 通常モードヒント（ランダム1チャンネル）
           function handleNormalHint() {
             if (gameState.isOver || gameState.guesses.length === 0) return;
             const available = ['R', 'G', 'B'].filter(ch => !gameState.normalRevealedChannels.includes(ch));
@@ -774,7 +806,6 @@
             renderBoard();
           }
           
-          // エンドレスモードヒント（ユーザー選択チャンネル・回数無限）
           function handleEndlessHint(channel) {
             if (gameState.isOver || gameState.guesses.length === 0) return;
             gameState.endlessHintCounts[channel] += 1;
@@ -784,7 +815,6 @@
             renderBoard();
           }
           
-          // ゲーム終了とリザルト表示
           function finishGame(isGiveUp = false) {
             gameState.isOver = true;
             gameState.gaveUp = isGiveUp;
@@ -847,7 +877,6 @@
               saveNormalStats(bestAcc, finalScore, isExact);
               
             } else {
-              // エンドレスモードの結果
               endlessHintAnalysis.classList.remove('hidden');
               endlessHintAnalysis.classList.add('flex');
               document.getElementById('resultModeTag').textContent = 'ビタ当てエンドレスモード・結果';
@@ -861,7 +890,6 @@
               document.getElementById('hintCountB').textContent = `${c.B}回`;
               document.getElementById('endlessTotalHintsText').textContent = `合計 ${totalHints}回`;
               
-              // 最もヒントを多く使った属性を分析コメントにする
               let focusComment = 'ヒントなしで自力ビタ当てを達成しました！';
               if (totalHints > 0) {
                 const maxVal = Math.max(c.R, c.G, c.B);
@@ -1030,14 +1058,12 @@
           // 新規ゲーム初期化
           function initNewGame() {
             gameState.targetHex = generateRandomHex();
+            gameState.currentCode = '';
             gameState.guesses = [];
             gameState.normalRevealedChannels = [];
             gameState.endlessHintCounts = { R: 0, G: 0, B: 0 };
             gameState.isOver = false;
             gameState.gaveUp = false;
-            
-            hexInput.value = '';
-            updateInputMeta();
             
             hintLogContainer.innerHTML = '';
             hintLogContainer.classList.add('hidden');
@@ -1054,18 +1080,17 @@
           function submitCurrentGuess() {
             if (gameState.isOver) return;
             
-            const normalized = normalizeHex(hexInput.value);
-            if (!normalized) {
-              inputError.textContent = '0〜9、A〜Fの英数字を6桁（または3桁）入力してください。';
+            if (gameState.currentCode.length !== 6) {
+              inputError.textContent = `あと${6 - gameState.currentCode.length}文字入力して6桁にしてください。`;
               inputError.classList.remove('hidden');
-              inputWrapper.classList.add('animate-shake');
-              setTimeout(() => inputWrapper.classList.remove('animate-shake'), 350);
+              codeDisplayBox.classList.add('animate-shake');
+              setTimeout(() => codeDisplayBox.classList.remove('animate-shake'), 350);
               return;
             }
             
+            const normalized = '#' + gameState.currentCode;
             gameState.guesses.push(normalized);
-            hexInput.value = '';
-            updateInputMeta();
+            gameState.currentCode = '';
             
             const isExact = normalized === gameState.targetHex;
             
@@ -1076,7 +1101,6 @@
                 renderBoard();
               }
             } else {
-              // エンドレスモード：完全一致するまで終了しない
               if (isExact) {
                 finishGame(false);
               } else {
@@ -1098,33 +1122,36 @@
               initNewGame();
           });
           
-          document.querySelectorAll('.keypad-btn').forEach(btn => {
+          document.querySelectorAll('#hexKeypad [data-hex]').forEach(btn => {
               btn.addEventListener('click', () => {
-                  if (gameState.isOver) return;
-                  const ch = btn.dataset.hex;
-                  const current = sanitizeHexInput(hexInput.value);
-                  if (current.length < 6) {
-                    hexInput.value = current + ch;
-                    updateInputMeta();
-                  }
-                  hexInput.focus();
+                  appendHexChar(btn.dataset.hex);
               });
           });
           
-          inputWrapper.addEventListener('click', () => hexInput.focus());
-          hexInput.addEventListener('input', updateInputMeta);
+          document.getElementById('keypadBackspace').addEventListener('click', backspaceHexChar);
+          document.getElementById('keypadClear').addEventListener('click', clearHexChars);
+          submitGuessBtn.addEventListener('click', submitCurrentGuess);
           
-          document.getElementById('keypadBackspace').addEventListener('click', () => {
-              const clean = sanitizeHexInput(hexInput.value);
-              hexInput.value = clean.slice(0, -1);
-              updateInputMeta();
-              hexInput.focus();
-          });
-          
-          document.getElementById('keypadClear').addEventListener('click', () => {
-              hexInput.value = '';
-              updateInputMeta();
-              hexInput.focus();
+          // PC向け物理キーボードショートカット（スマホOSキーボードは開かない）
+          document.addEventListener('keydown', (e) => {
+              if (gameState.isOver) return;
+              if (e.metaKey || e.ctrlKey || e.altKey) return;
+              if (e.key >= '0' && e.key <= '9') {
+                e.preventDefault();
+                appendHexChar(e.key);
+              } else if ((e.key >= 'a' && e.key <= 'f') || (e.key >= 'A' && e.key <= 'F')) {
+                e.preventDefault();
+                appendHexChar(e.key);
+              } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                backspaceHexChar();
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                clearHexChars();
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                submitCurrentGuess();
+              }
           });
           
           document.querySelectorAll('.copy-prev-btn').forEach(btn => {
@@ -1132,9 +1159,7 @@
                   const idx = Number(btn.dataset.copyTurn);
                   const hex = gameState.guesses[idx];
                   if (hex && !gameState.isOver) {
-                    hexInput.value = hex.replace('#', '');
-                    updateInputMeta();
-                    hexInput.focus();
+                    setHexCharsFromHash(hex);
                   }
               });
           });
@@ -1142,14 +1167,7 @@
           document.getElementById('copyLatestEndlessBtn').addEventListener('click', () => {
               if (gameState.guesses.length === 0 || gameState.isOver) return;
               const lastHex = gameState.guesses[gameState.guesses.length - 1];
-              hexInput.value = lastHex.replace('#', '');
-              updateInputMeta();
-              hexInput.focus();
-          });
-          
-          guessForm.addEventListener('submit', (e) => {
-              e.preventDefault();
-              submitCurrentGuess();
+              setHexCharsFromHash(lastHex);
           });
           
           useNormalHintBtn.addEventListener('click', handleNormalHint);
